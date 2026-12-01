@@ -14,13 +14,11 @@ sqlite3 -header -column :memory: < analysis.sql
 
 The script reports each weekend's attempt volume and decline rate, then ranks merchant and channel segments by excess declines. Excess declines compare observed declines with what would be expected at the baseline rate and comparison volume. This identifies where to investigate. The dataset has no decline reason codes, so it cannot establish why an individual payment failed.
 
-## Your analyst decisions
+## My analysis and recommendation
 
-1. Before opening the generator, look at the output and pick which merchant and channel you would investigate first. Explain the choice using attempt volume, decline rate, and excess declines.
-2. Decide when to alert the team. Compare a threshold based on percentage-point change with one based on excess declines, and explain what each can miss.
-3. Turn the results into a one-page Excel or Power BI report with a ranked segment chart and a short recommendation. Describe what extra data would help confirm the cause.
+I recommend investigating Union Outfitters’ online channel first. Its decline rate rose from 5% to 29% across two weekends with 400 attempts each, resulting in 96 more declines than expected based on its baseline rate. I would review payment response codes and processor logs to test what might explain the increase.
 
-The first release uses equal transaction volume across the two weekends. A useful follow-up is to change the payment mix and check whether the investigation still distinguishes volume changes from rate changes.
+I chose to use both the change in decline rate and the number of excess declines in my alert rule. The rate change shows how sharply performance deteriorated, and the excess count shows the size of the impact. I also set a minimum sample size to reduce alerts driven by a handful of transactions.
 
 ## Interactive operations briefing
 
