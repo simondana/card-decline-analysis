@@ -35,3 +35,18 @@ The baseline decline rate was **5.8%**, rising to **8.0%** on the comparison wee
 - **SQL:** CTEs, conditional aggregation, sample-size checks, and segment-level expected counts.
 - **Python and SQLite:** Reproducible data generation and a dependency-free report pipeline.
 - **Reporting:** Separating a transaction-mix change from a within-segment rate change and making alert trade-offs visible.
+
+
+## Alert policy
+
+Flag a merchant-channel segment for investigation when it meets all three conditions:
+
+- At least **100 payment attempts in each weekend**.
+- A decline rate increase of at least **3 percentage points**.
+- At least **10 more declines than expected** at that segment’s baseline rate.
+
+The volume floor limits noise from small samples. The rate threshold catches a meaningful change relative to the baseline, and the excess-decline threshold gives the team an estimate of the impact. These are starting thresholds for the simulated case. In production, review how often alerts lead to useful investigations and tune the thresholds accordingly.
+
+**Suggested high-volume exception:** Add a separate alert for unusually large excess-decline counts, even when the rate increase is below 3 percentage points. A small rate increase at a large merchant can still affect hundreds of payments. This exception is a proposed extension to the report.
+
+**Example:** Union Outfitters’ online channel had 400 attempts in each weekend. Its decline rate rose from **5% to 29%**, and it recorded **96 excess declines**. It meets all three conditions. Request the payment response codes and processor logs before recommending a fix.
