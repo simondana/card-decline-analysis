@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekend Card Decline Investigation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#14243a;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 22px}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.3em 0}
+small{color:#475569}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+article,section{border:1px solid #cbd5e1;background:white;border-radius:12px;padding:18px;margin:14px 0}
+strong.metric{display:block;font-size:1.7rem}label{display:inline-block;margin:4px 16px 4px 0}
+input{width:5rem;padding:4px}.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:8px;text-align:left;border-bottom:1px solid #e2e8f0}
+tr.flag{background:#fff3d5}.flag .status{font-weight:bold;color:#734700}
+</style>
+<main>
+<small>PAYMENTS OPERATIONS · SIMULATED DATA · 12–13 VS. 19–20 SEPTEMBER 2026</small>
+<h1>What drove the weekend card declines?</h1>
+<p>The overall rate increased despite identical transaction volume. Compare the observed change with what would have happened at baseline segment rates.</p>
+<div class="metrics">
+<article>Baseline<strong class="metric">5.8%</strong>4,000 attempts</article>
+<article>Comparison<strong class="metric">8.0%</strong>4,000 attempts</article>
+<article>From payment mix<strong class="metric">+0.00 pp</strong>Baseline rates at current mix</article>
+<article>From segment rates<strong class="metric">+2.20 pp</strong>Observed minus expected rate</article>
+</div>
+<section><h2>Where to investigate first</h2>
+<p><strong>Union Outfitters · online</strong> had the most excess declines versus its own baseline. Request response codes and processor logs for that segment and compare with unaffected segments before assigning a cause.</p>
+</section>
+<section><h2>Test an alert rule</h2>
+<p>A row is flagged when it meets all three thresholds. Defaults are illustrative.</p>
+<label>Min. attempts per weekend <input id="volume" type="number" min="1" value="100"></label>
+<label>Min. increase (pp) <input id="gap" type="number" min="0" step="0.5" value="3"></label>
+<label>Min. excess declines <input id="excess" type="number" min="0" value="10"></label>
+<p id="summary" aria-live="polite"></p>
+<div class="table"><table>
+<thead><tr><th>Merchant</th><th>Channel</th><th>Attempts</th><th>Decline rate</th><th>Rate change</th><th>Excess declines</th><th>Alert</th></tr></thead>
+<tbody><tr data-gap="24.000000" data-excess="96.000000" data-volume="400"><th scope="row">Union Outfitters</th><td>online</td><td>400 → 400</td><td>5.0% → 29.0%</td><td>+24.0 pp</td><td>+96.0</td><td class="status"></td></tr><tr data-gap="3.250000" data-excess="13.000000" data-volume="400"><th scope="row">Parkside Goods</th><td>in_store</td><td>400 → 400</td><td>4.5% → 7.8%</td><td>+3.2 pp</td><td>+13.0</td><td class="status"></td></tr><tr data-gap="2.000000" data-excess="8.000000" data-volume="400"><th scope="row">North Books</th><td>online</td><td>400 → 400</td><td>5.0% → 7.0%</td><td>+2.0 pp</td><td>+8.0</td><td class="status"></td></tr><tr data-gap="1.250000" data-excess="5.000000" data-volume="400"><th scope="row">Harbour Cafe</th><td>in_store</td><td>400 → 400</td><td>4.8% → 6.0%</td><td>+1.2 pp</td><td>+5.0</td><td class="status"></td></tr><tr data-gap="0.250000" data-excess="1.000000" data-volume="400"><th scope="row">Cedar Market</th><td>online</td><td>400 → 400</td><td>4.8% → 5.0%</td><td>+0.3 pp</td><td>+1.0</td><td class="status"></td></tr><tr data-gap="0.000000" data-excess="0.000000" data-volume="400"><th scope="row">Cedar Market</th><td>in_store</td><td>400 → 400</td><td>6.0% → 6.0%</td><td>+0.0 pp</td><td>+0.0</td><td class="status"></td></tr><tr data-gap="-1.250000" data-excess="-5.000000" data-volume="400"><th scope="row">Union Outfitters</th><td>in_store</td><td>400 → 400</td><td>6.0% → 4.8%</td><td>-1.2 pp</td><td>-5.0</td><td class="status"></td></tr><tr data-gap="-2.250000" data-excess="-9.000000" data-volume="400"><th scope="row">Parkside Goods</th><td>online</td><td>400 → 400</td><td>7.2% → 5.0%</td><td>-2.2 pp</td><td>-9.0</td><td class="status"></td></tr><tr data-gap="-2.250000" data-excess="-9.000000" data-volume="400"><th scope="row">Harbour Cafe</th><td>online</td><td>400 → 400</td><td>7.0% → 4.8%</td><td>-2.3 pp</td><td>-9.0</td><td class="status"></td></tr><tr data-gap="-3.000000" data-excess="-12.000000" data-volume="400"><th scope="row">North Books</th><td>in_store</td><td>400 → 400</td><td>7.8% → 4.8%</td><td>-3.0 pp</td><td>-12.0</td><td class="status"></td></tr></tbody></table></div>
+<small>Excess declines = observed declines − comparison attempts × baseline rate. pp = percentage points. Attempts are distinct rows and may differ from unique customers in a real payments system.</small>
+</section></main>
+<script>
+const limits = ['volume', 'gap', 'excess'].map(id => document.getElementById(id));
+function update() {
+  let flags = 0;
+  for (const row of document.querySelectorAll('tbody tr')) {
+    const flagged = limits.every(input => input.value !== '' && +row.dataset[input.id] >= +input.value);
+    row.classList.toggle('flag', flagged);
+    row.querySelector('.status').textContent = flagged ? 'Investigate' : '—';
+    flags += Number(flagged);
+  }
+  document.getElementById('summary').textContent = flags + (flags === 1 ? ' segment flagged' : ' segments flagged');
+}
+limits.forEach(input => input.addEventListener('input', update));
+update();
+</script></html>
